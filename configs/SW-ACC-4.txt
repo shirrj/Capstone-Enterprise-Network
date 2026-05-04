@@ -1,0 +1,177 @@
+
+SW-ACC-4#sh run
+Building configuration...
+
+Current configuration : 2170 bytes
+!
+version 12.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname SW-ACC-4
+!
+boot-start-marker
+boot-end-marker
+!
+enable secret 5 $1$nn0D$PjQDoL.iwdIy6pHatGHO/0
+!
+no aaa new-model
+memory-size iomem 5
+no ip icmp rate-limit unreachable
+ip cef
+!
+!
+!
+!
+no ip domain lookup
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+vtp mode transparent
+username admin privilege 15 secret 5 $1$YEcl$1MNknBK8jBQIViaCpqn8a/
+archive
+ log config
+  hidekeys
+!
+!
+!
+!
+vlan 40
+ name Guest
+!
+ip tcp synwait-time 5
+!
+!
+!
+!
+interface FastEthernet0/0
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+interface FastEthernet0/1
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+interface FastEthernet1/0
+ description Trunk to SW-CORE-2
+ switchport mode trunk
+ duplex full
+ speed 100
+!
+interface FastEthernet1/1
+ description Trunk to SW-CORE-1 backup
+ switchport mode trunk
+ duplex full
+ speed 100
+!
+interface FastEthernet1/2
+ switchport access vlan 40
+!
+interface FastEthernet1/3
+ switchport access vlan 40
+!
+interface FastEthernet1/4
+ switchport access vlan 40
+!
+interface FastEthernet1/5
+ switchport access vlan 40
+!
+interface FastEthernet1/6
+ switchport access vlan 40
+!
+interface FastEthernet1/7
+ switchport access vlan 40
+!
+interface FastEthernet1/8
+ switchport access vlan 40
+!
+interface FastEthernet1/9
+ switchport access vlan 40
+!
+interface FastEthernet1/10
+ switchport access vlan 40
+!
+interface FastEthernet1/11
+ switchport access vlan 40
+!
+interface FastEthernet1/12
+ switchport access vlan 40
+!
+interface FastEthernet1/13
+ switchport access vlan 40
+!
+interface FastEthernet1/14
+ switchport access vlan 40
+!
+interface FastEthernet1/15
+ switchport access vlan 40
+!
+interface Vlan1
+ no ip address
+!
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+!
+logging 172.16.1.135
+no cdp log mismatch duplex
+!
+!
+!
+!
+!
+!
+control-plane
+!
+!
+!
+!
+!
+!
+!
+!
+!
+banner motd ^C AUTHORIZED ACCESS ONLY - SW-ACC-4 ^C
+!
+line con 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+line aux 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+line vty 0 4
+ login local
+!
+!
+end
+
+SW-ACC-4#

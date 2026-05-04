@@ -1,0 +1,279 @@
+
+SW-CORE-1(config)#do show run
+Building configuration...
+
+Current configuration : 4703 bytes
+!
+version 12.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname SW-CORE-1
+!
+boot-start-marker
+boot-end-marker
+!
+enable secret 5 $1$Ig6N$e9kNv097jViywZGyObHcM/
+!
+no aaa new-model
+memory-size iomem 5
+no ip icmp rate-limit unreachable
+no ip cef
+!
+!
+!
+!
+no ip domain lookup
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+spanning-tree vlan 10 priority 8192
+spanning-tree vlan 20 priority 8192
+spanning-tree vlan 30 priority 8192
+spanning-tree vlan 40 priority 16384
+spanning-tree vlan 50 priority 8192
+spanning-tree vlan 60 priority 8192
+vtp mode transparent
+username admin privilege 15 secret 5 $1$vm5D$uJ.Rlpjw1eIbf5TBOTG9x.
+archive
+ log config
+  hidekeys
+!
+!
+!
+!
+vlan 10
+ name IT
+!
+vlan 20
+ name HR
+!
+vlan 30
+ name Finance
+!
+vlan 40
+ name Guest
+!
+vlan 50
+ name Servers
+!
+vlan 60
+ name Management
+!
+ip tcp synwait-time 5
+!
+!
+!
+!
+interface FastEthernet0/0
+ description uplink to R1-HQ
+ ip address 172.16.2.6 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface FastEthernet0/1
+ description Routed link to SW-CORE-2
+ ip address 172.16.2.13 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface FastEthernet1/0
+ description Trunk to SW-ACC-1
+ switchport mode trunk
+!
+interface FastEthernet1/1
+ description Trunk to SW-ACC-2
+ switchport mode trunk
+!
+interface FastEthernet1/2
+ description Trunk to SW-ACC-3 backup
+ switchport mode trunk
+!
+interface FastEthernet1/3
+ description Trunk to SW-ACC-4 backup
+ switchport mode trunk
+!
+interface FastEthernet1/4
+ description Trunk to SW-CORE-2
+ switchport mode trunk
+!
+interface FastEthernet1/5
+ description Trunk to SW-ACC-1
+ switchport mode trunk
+ duplex full
+ speed 100
+!
+interface FastEthernet1/6
+ description Trunk to SW-ACC-2
+ switchport mode trunk
+ duplex full
+ speed 100
+!
+interface FastEthernet1/7
+ description Trunk to SW-ACC-3 backup
+ switchport mode trunk
+ duplex full
+ speed 100
+!
+interface FastEthernet1/8
+ description Trunk to SW-ACC-4 backup
+ switchport mode trunk
+ duplex full
+ speed 100
+!
+interface FastEthernet1/9
+!
+interface FastEthernet1/10
+!
+interface FastEthernet1/11
+!
+interface FastEthernet1/12
+!
+interface FastEthernet1/13
+!
+interface FastEthernet1/14
+!
+interface FastEthernet1/15
+!
+interface Vlan1
+ no ip address
+!
+interface Vlan10
+ description IT VLAN
+ ip address 172.16.1.2 255.255.255.192
+ ip helper-address 172.16.1.133
+ ip helper-address 172.16.2.193
+ standby 10 ip 172.16.1.1
+ standby 10 priority 110
+ standby 10 preempt
+!
+interface Vlan20
+ description HR VLAN
+ ip address 172.16.0.130 255.255.255.128
+ ip helper-address 172.16.1.133
+ ip helper-address 172.16.2.193
+ standby 20 ip 172.16.0.129
+ standby 20 priority 110
+ standby 20 preempt
+!
+interface Vlan30
+ description Finance VLAN
+ ip address 172.16.1.66 255.255.255.192
+ ip helper-address 172.16.1.133
+ ip helper-address 172.16.2.193
+ standby 30 ip 172.16.1.65
+ standby 30 priority 110
+ standby 30 preempt
+!
+interface Vlan40
+ description Guest VLAN
+ ip address 172.16.0.2 255.255.255.128
+ ip access-group GUEST-ACL in
+ ip helper-address 172.16.1.133
+ ip helper-address 172.16.2.193
+ standby 40 ip 172.16.0.1
+ standby 40 priority 110
+ standby 40 preempt
+!
+interface Vlan50
+ description Servers VLAN
+ ip address 172.16.1.131 255.255.255.224
+ ip helper-address 172.16.1.133
+ ip helper-address 172.16.2.193
+ standby 50 ip 172.16.1.130
+ standby 50 priority 110
+ standby 50 preempt
+!
+interface Vlan60
+ description Management VLAN
+ ip address 172.16.1.194 255.255.255.224
+ ip helper-address 172.16.1.133
+ ip helper-address 172.16.2.193
+ standby 60 ip 172.16.1.193
+ standby 60 priority 110
+ standby 60 preempt
+!
+router eigrp 100
+ network 172.16.0.0 0.0.0.127
+ network 172.16.0.128 0.0.0.127
+ network 172.16.1.0 0.0.0.63
+ network 172.16.1.64 0.0.0.63
+ network 172.16.1.128 0.0.0.31
+ network 172.16.1.192 0.0.0.31
+ network 172.16.2.4 0.0.0.3
+ network 172.16.2.12 0.0.0.3
+ network 172.16.2.192 0.0.0.3
+ no auto-summary
+!
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+!
+ip access-list extended GUEST-ACL
+ permit ip 172.16.0.0 0.0.0.127 host 172.16.0.1
+ permit ip 172.16.0.0 0.0.0.127 host 172.16.0.2
+ permit ip 172.16.0.0 0.0.0.127 host 172.16.0.3
+ permit udp 172.16.0.0 0.0.0.127 host 172.16.1.134 eq domain
+ permit tcp 172.16.0.0 0.0.0.127 host 172.16.1.134 eq domain
+ deny   ip 172.16.0.0 0.0.0.127 172.16.0.0 0.15.255.255
+ permit ip any any
+!
+logging 172.16.1.135
+no cdp log mismatch duplex
+!
+!
+!
+!
+!
+!
+control-plane
+!
+!
+!
+!
+!
+!
+!
+!
+!
+banner motd ^C AUTHORIZED ACCESS ONLY - SW-CORE-1 ^C
+!
+line con 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+line aux 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+line vty 0 4
+ login local
+!
+!
+end
+
+SW-CORE-1(config)#$

@@ -1,0 +1,241 @@
+
+R5-DC#show run
+Building configuration...
+
+Current configuration : 4037 bytes
+!
+upgrade fpd auto
+version 12.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname R5-DC
+!
+boot-start-marker
+boot-end-marker
+!
+logging message-counter syslog
+enable secret 5 $1$NkuS$sydhd4wuh3mPTFPSHV9im1
+!
+no aaa new-model
+ip source-route
+no ip icmp rate-limit unreachable
+ip cef
+!
+!
+ip dhcp excluded-address 172.16.1.1 172.16.1.10
+ip dhcp excluded-address 172.16.0.129 172.16.0.140
+ip dhcp excluded-address 172.16.1.65 172.16.1.70
+ip dhcp excluded-address 172.16.0.1 172.16.0.10
+ip dhcp excluded-address 172.16.1.130 172.16.1.140
+ip dhcp excluded-address 172.16.1.193 172.16.1.200
+ip dhcp excluded-address 172.16.2.65 172.16.2.70
+ip dhcp excluded-address 172.16.3.1 172.16.3.10
+ip dhcp excluded-address 172.16.2.129 172.16.2.135
+ip dhcp excluded-address 172.16.3.65 172.16.3.70
+!
+ip dhcp pool VLAN10-IT
+   network 172.16.1.0 255.255.255.192
+   default-router 172.16.1.2
+   dns-server 172.16.1.134
+   lease 7
+!
+ip dhcp pool VLAN20-HR
+   network 172.16.0.128 255.255.255.128
+   default-router 172.16.0.130
+   dns-server 172.16.1.134
+   lease 7
+!
+ip dhcp pool VLAN30-Finance
+   network 172.16.1.64 255.255.255.192
+   default-router 172.16.1.66
+   dns-server 172.16.1.134
+   lease 7
+!
+ip dhcp pool VLAN40-Guest
+   network 172.16.0.0 255.255.255.128
+   default-router 172.16.0.2
+   dns-server 172.16.1.134
+   lease 7
+!
+ip dhcp pool VLAN50-Servers
+   network 172.16.1.128 255.255.255.224
+   default-router 172.16.1.131
+   dns-server 172.16.1.134
+   lease 7
+!
+ip dhcp pool VLAN60-Mgmt
+   network 172.16.1.192 255.255.255.224
+   default-router 172.16.1.194
+   dns-server 172.16.1.134
+   lease 7
+!
+ip dhcp pool BR1-VLAN10
+   network 172.16.2.64 255.255.255.192
+   default-router 172.16.2.65
+   dns-server 172.16.1.134
+   lease 7
+!
+ip dhcp pool BR1-VLAN20
+   network 172.16.3.0 255.255.255.192
+   default-router 172.16.3.1
+   dns-server 172.16.1.134
+   lease 7
+!
+ip dhcp pool BR2-VLAN10
+   network 172.16.2.128 255.255.255.192
+   default-router 172.16.2.129
+   dns-server 172.16.1.134
+   lease 7
+!
+ip dhcp pool BR2-VLAN20
+   network 172.16.3.64 255.255.255.192
+   default-router 172.16.3.65
+   dns-server 172.16.1.134
+   lease 7
+!
+!
+no ip domain lookup
+no ipv6 cef
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+username admin privilege 15 secret 5 $1$1RpH$ZkV0Cx0o9UJER7qyXF4Yj/
+archive
+ log config
+  hidekeys
+!
+!
+!
+!
+!
+ip tcp synwait-time 5
+!
+!
+!
+!
+interface Loopback0
+ description Router-ID
+ ip address 192.168.0.5 255.255.255.255
+!
+interface FastEthernet0/0
+ description LAN Datacenter
+ no ip address
+ duplex half
+!
+interface FastEthernet0/0.50
+ encapsulation dot1Q 50
+ ip address 172.16.2.193 255.255.255.252
+!
+interface Serial1/0
+ description WAN to R2-HQ
+ ip address 10.0.0.10 255.255.255.252
+ serial restart-delay 0
+!
+interface Serial1/1
+ no ip address
+ shutdown
+ serial restart-delay 0
+!
+interface Serial1/2
+ no ip address
+ shutdown
+ serial restart-delay 0
+!
+interface Serial1/3
+ no ip address
+ shutdown
+ serial restart-delay 0
+!
+interface FastEthernet2/0
+ no ip address
+ shutdown
+ duplex half
+!
+interface FastEthernet3/0
+ no ip address
+ shutdown
+ duplex half
+!
+interface GigabitEthernet4/0
+ no ip address
+ shutdown
+ negotiation auto
+!
+interface GigabitEthernet5/0
+ no ip address
+ shutdown
+ negotiation auto
+!
+router eigrp 100
+ network 10.0.0.8 0.0.0.3
+ network 172.16.2.192 0.0.0.3
+ network 192.168.0.5 0.0.0.0
+ no auto-summary
+!
+router ospf 1
+ router-id 192.168.0.5
+ log-adjacency-changes
+ network 10.0.0.8 0.0.0.3 area 0
+ network 172.16.2.192 0.0.0.3 area 0
+ network 192.168.0.5 0.0.0.0 area 0
+!
+ip forward-protocol nd
+no ip http server
+no ip http secure-server
+!
+!
+!
+logging 172.16.1.135
+no cdp log mismatch duplex
+!
+!
+!
+!
+!
+!
+control-plane
+!
+!
+!
+!
+!
+!
+!
+gatekeeper
+ shutdown
+!
+banner motd ^C AUTHORIZED ACCESS ONLY - R5-DC ^C
+!
+line con 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+ stopbits 1
+line aux 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+ stopbits 1
+line vty 0 4
+ login local
+!
+end
+
+R5-DC#

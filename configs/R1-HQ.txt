@@ -1,0 +1,196 @@
+R1-HQ(config)#do show run
+Building configuration...
+
+Current configuration : 2969 bytes
+!
+upgrade fpd auto
+version 12.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname R1-HQ
+!
+boot-start-marker
+boot-end-marker
+!
+logging message-counter syslog
+enable secret 5 $1$PJx2$wq0RT.N3/2Z6d43hBtrf9/
+!
+no aaa new-model
+ip source-route
+no ip icmp rate-limit unreachable
+ip cef
+!
+!
+!
+!
+no ip domain lookup
+no ipv6 cef
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+username admin privilege 15 secret 5 $1$Ekce$gJRbpvAX483RXwiMFdzHk1
+archive
+ log config
+  hidekeys
+!
+!
+!
+!
+!
+ip tcp synwait-time 5
+!
+!
+!
+!
+interface Loopback0
+ description Router-ID
+ ip address 192.168.0.1 255.255.255.255
+!
+interface FastEthernet0/0
+ no ip address
+ shutdown
+ duplex half
+!
+interface Serial1/0
+ description WAN to R3-BR1
+ ip address 10.0.0.1 255.255.255.252
+ serial restart-delay 0
+ clock rate 64000
+!
+interface Serial1/1
+ description WAN to R4-BR2
+ ip address 10.0.0.5 255.255.255.252
+ serial restart-delay 0
+ clock rate 64000
+!
+interface Serial1/2
+ no ip address
+ shutdown
+ serial restart-delay 0
+!
+interface Serial1/3
+ no ip address
+ shutdown
+ serial restart-delay 0
+!
+interface FastEthernet2/0
+ description Link to SW-CORE-1
+ ip address 172.16.2.5 255.255.255.252
+ duplex half
+!
+interface FastEthernet3/0
+ no ip address
+ shutdown
+ duplex half
+!
+interface GigabitEthernet4/0
+ description link to R2-HQ
+ ip address 172.16.2.1 255.255.255.252
+ negotiation auto
+!
+interface GigabitEthernet5/0
+ no ip address
+ shutdown
+ negotiation auto
+!
+router eigrp 100
+ redistribute ospf 1 metric 10000 100 255 1 1500 route-map OSPF-TO-EIGRP
+ network 172.16.2.4 0.0.0.3
+ network 192.168.0.1 0.0.0.0
+ no auto-summary
+!
+router ospf 1
+ router-id 192.168.0.1
+ log-adjacency-changes
+ redistribute eigrp 100 subnets route-map EIGRP-TO-OSPF
+ network 10.0.0.0 0.0.0.3 area 0
+ network 10.0.0.4 0.0.0.3 area 0
+ network 172.16.2.0 0.0.0.3 area 0
+ network 172.16.2.4 0.0.0.3 area 0
+ network 192.168.0.1 0.0.0.0 area 0
+!
+ip forward-protocol nd
+ip route 0.0.0.0 0.0.0.0 GigabitEthernet4/0
+no ip http server
+no ip http secure-server
+!
+!
+!
+ip access-list extended GUEST-ACL
+ permit udp 172.16.0.0 0.0.0.127 host 172.16.1.134 eq domain
+ permit tcp 172.16.0.0 0.0.0.127 host 172.16.1.134 eq domain
+ deny   ip 172.16.0.0 0.0.0.127 172.16.0.0 0.0.255.255
+ permit ip any any
+!
+logging 172.16.1.135
+no cdp log mismatch duplex
+!
+!
+!
+!
+route-map EIGRP-TO-OSPF permit 10
+ match tag 200
+ set tag 100
+!
+route-map EIGRP-TO-OSPF deny 20
+ match tag 100
+!
+route-map EIGRP-TO-OSPF permit 30
+!
+route-map OSPF-TO-EIGRP permit 10
+ match tag 100
+ set tag 200
+!
+route-map OSPF-TO-EIGRP deny 20
+ match tag 200
+!
+route-map OSPF-TO-EIGRP permit 30
+!
+!
+!
+control-plane
+!
+!
+!
+!
+!
+!
+!
+gatekeeper
+ shutdown
+!
+banner motd ^C AUTHORIZED ACCESS ONLY - R1-HQ ^C
+!
+line con 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+ stopbits 1
+line aux 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+ stopbits 1
+line vty 0 4
+ login local
+!
+end
+
+R1-HQ(config)#
