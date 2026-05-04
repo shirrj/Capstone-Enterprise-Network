@@ -137,13 +137,13 @@ This project simulates a real-world enterprise network with headquarters, two br
 
 **Guest ACL:**
 
-permit ip 172.16.0.0 0.0.0.127 host 172.16.0.1
-permit ip 172.16.0.0 0.0.0.127 host 172.16.0.2
-permit ip 172.16.0.0 0.0.0.127 host 172.16.0.3
-permit udp 172.16.0.0 0.0.0.127 host 172.16.1.134 eq 53
-permit tcp 172.16.0.0 0.0.0.127 host 172.16.1.134 eq 53
-deny ip 172.16.0.0 0.0.0.127 172.16.0.0 0.15.255.255
-permit ip any any
+- permit ip 172.16.0.0 0.0.0.127 host 172.16.0.1
+- permit ip 172.16.0.0 0.0.0.127 host 172.16.0.2
+- permit ip 172.16.0.0 0.0.0.127 host 172.16.0.3
+- permit udp 172.16.0.0 0.0.0.127 host 172.16.1.134 eq 53
+- permit tcp 172.16.0.0 0.0.0.127 host 172.16.1.134 eq 53
+- deny ip 172.16.0.0 0.0.0.127 172.16.0.0 0.15.255.255
+- permit ip any any
 
 
 
